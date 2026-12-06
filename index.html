@@ -12,7 +12,7 @@ body {
     background-size: cover;
     background-position: center top;
     background-attachment: scroll;
-    background-color: #051a10; /* Темно-зеленый фон, если фото не загрузится */
+    background-color: #051a10;
     color: white;
     font-family: 'Montserrat', sans-serif;
     text-align: center;
@@ -66,8 +66,8 @@ h1 {
     position: relative;
     border-radius: 16px;
     overflow: hidden;
-    background: #0a3a2a; /* Изумрудный фон */
-    box-shadow: 0 15px 25px rgba(0,0,0,0.8), inset 0 0 0 2px #d4af37; /* Золотая рамка */
+    background: #0a3a2a; 
+    box-shadow: 0 15px 25px rgba(0,0,0,0.8), inset 0 0 0 2px #d4af37; 
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
     cursor: pointer;
 }
@@ -87,7 +87,7 @@ h1 {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     background: radial-gradient(circle, #0a3a2a 0%, #041d14 100%);
-    color: #f1c40f; /* Золотой текст */
+    color: #f1c40f; 
     display: flex;
     align-items: center;
     justify-content: center;
@@ -109,8 +109,8 @@ h1 {
     align-items: center;
     justify-content: center;
     font-family: 'Playfair Display', serif;
-    font-size: 70px;
-    color: rgba(212, 175, 55, 0.4); /* Полупрозрачное золото */
+    font-size: 80px;
+    color: rgba(212, 175, 55, 0.3); /* Полупрозрачное золото */
     z-index: 2;
     pointer-events: none;
 }
@@ -147,10 +147,15 @@ h1 {
 .door.opened .bow-knot { transform: scale(0) rotate(180deg); opacity: 0; }
 .door.opened .day-number { opacity: 0; transition: opacity 0.3s; }
 
-/* Замок */
-.lock-icon {
-    font-size: 50px;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.9));
+/* Замок, который висит ПОВЕРХ банта */
+.lock-overlay {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 45px;
+    z-index: 40; /* Поверх всего */
+    text-shadow: 0 5px 15px rgba(0,0,0,0.9);
+    pointer-events: none;
 }
 </style>
 </head>
@@ -186,7 +191,6 @@ if (!isAdult) {
         </g>
     </svg>`;
 
-    // ВАШ СПИСОК ПОДАРКОВ (15 позиций: с 10 по 24 декабря)
     const surprises = [
         "1. Photo: your name written on my chest",
         "2. Exclusive private session + 15 minutes of free control over my toy",
@@ -206,19 +210,14 @@ if (!isAdult) {
     ];
 
     const today = new Date();
-    const currentMonth = today.getMonth() + 1; // 1-12
+    const currentMonth = today.getMonth() + 1; 
     const currentDay = today.getDate();
 
-    // Создаем 15 ячеек
     for (let i = 1; i <= 15; i++) {
         const door = document.createElement('div');
         door.className = 'door';
         
-        // ЛОГИКА ДАТ:
-        // 10 декабря = 1-е окошко.
-        // 11 декабря = 2-е окошко.
-        // 24 декабря = 15-е окошко.
-        // Окошко i открывается, если текущий день >= (9 + i).
+        // Логика дат: 10 декабря = 1-е окошко. 24 декабря = 15-е.
         let isLocked = true;
         if (currentMonth === 12) {
             if (currentDay >= (9 + i)) {
@@ -240,17 +239,21 @@ if (!isAdult) {
         dayNum.textContent = i;
         door.appendChild(dayNum);
 
-        // 3. Контейнер для банта или замка
+        // 3. Контейнер для банта (ТЕПЕРЬ БАНТ ЕСТЬ ВСЕГДА)
         const ribbonContainer = document.createElement('div');
         ribbonContainer.className = 'ribbon-container';
-        if (isLocked) {
-            ribbonContainer.innerHTML = `<div class="lock-icon">🔒</div>`;
-        } else {
-            ribbonContainer.innerHTML = bowSVG;
-        }
+        ribbonContainer.innerHTML = bowSVG;
         door.appendChild(ribbonContainer);
 
-        // 4. Холст для стирания
+        // 4. Замок (виден только если закрыто)
+        if (isLocked) {
+            const lock = document.createElement('div');
+            lock.className = 'lock-overlay';
+            lock.textContent = '🔒';
+            door.appendChild(lock);
+        }
+
+        // 5. Холст для стирания
         const canvas = document.createElement('canvas');
         canvas.className = 'scratch-canvas';
         const size = 300; 
@@ -258,7 +261,6 @@ if (!isAdult) {
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         
-        // Кремовый слой для стирания
         const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#fdfbf7');
         grad.addColorStop(0.5, '#f4ebd8');
@@ -278,6 +280,9 @@ if (!isAdult) {
         if (isOpened) {
             ctx.clearRect(0, 0, size, size);
             door.classList.add('opened');
+            // Если открыто, убираем замочек с экрана
+            const lock = door.querySelector('.lock-overlay');
+            if (lock) lock.remove();
         }
 
         const erase = (x, y) => {
