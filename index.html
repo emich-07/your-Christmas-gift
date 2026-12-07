@@ -164,25 +164,6 @@ h1 {
     text-shadow: 0 5px 15px rgba(0,0,0,0.9);
     pointer-events: none;
 }
-
-/* Кнопка для теста */
-#testBtn {
-    position: relative;
-    z-index: 100;
-    margin-top: 20px;
-    padding: 12px 25px;
-    font-size: 16px;
-    background: #d4af37;
-    color: #000;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
-    transition: transform 0.2s;
-}
-#testBtn:hover { transform: scale(1.05); background: #f1c40f; }
 </style>
 </head>
 <body>
@@ -193,42 +174,17 @@ h1 {
 
 <div class="calendar" id="calendar"></div>
 
-<!-- Кнопка для тестирования (потом удалим) -->
-<button id="testBtn" onclick="toggleTestMode()">Открыть всё (режим просмотра)</button>
-
 <script>
 const isAdult = confirm("WARNING: This content contains 18+ material. Are you 18 or older?");
-let isTestMode = false; // По умолчанию выключен
-let calendarRendered = false;
-
 if (!isAdult) {
     document.body.innerHTML = "<h1 style='color:white; margin-top:50px;'>Access Denied (18+)</h1>";
 } else {
-    // Запускаем отрисовку при загрузке
-    renderCalendar();
-}
-
-// Функция переключения тестового режима
-function toggleTestMode() {
-    isTestMode = !isTestMode;
-    const btn = document.getElementById('testBtn');
-    if (isTestMode) {
-        btn.textContent = "Вернуть обычный режим";
-        btn.style.background = "#ff4d4d";
-    } else {
-        btn.textContent = "Открыть всё (режим просмотра)";
-        btn.style.background = "#d4af37";
-    }
-    renderCalendar();
-}
-
-function renderCalendar() {
     const calendar = document.getElementById('calendar');
-    calendar.innerHTML = ''; // Очищаем перед перерисовкой
-
-    // Красивый бант (встроенный)
+    
+    // Встроенный красивый бант
     const bowImageURL = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='r' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23cc0000'/><stop offset='50%' stop-color='%23ff1a1a'/><stop offset='100%' stop-color='%23990000'/></linearGradient><linearGradient id='s' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23660000'/><stop offset='100%' stop-color='%23cc0000'/></linearGradient></defs><path d='M50 50 L20 90 L30 95 L50 60 L70 95 L80 90 Z' fill='url(%23s)'/><path d='M50 50 C10 20, 10 80, 50 50 Z' fill='url(%23r)'/><path d='M50 50 C90 20, 90 80, 50 50 Z' fill='url(%23r)'/><rect x='42' y='42' width='16' height='16' rx='4' fill='%23b30000'/><path d='M30 40 Q50 50 70 40' stroke='rgba(255,255,255,0.3)' stroke-width='2' fill='none'/></svg>";
 
+    // ВАШ СПИСОК ПОДАРКОВ (14 ШТУК)
     const surprises = [
         "1. Photo: Your name on my chest",
         "2. Private show discount",
@@ -236,7 +192,7 @@ function renderCalendar() {
         "4. Shoutout in my TG channel",
         "5. Lingerie photo",
         "6. TG access for 10 days",
-        "7. Special secret surprise 😉",
+        "7. Special secret surprise 😉", // Заглушка вместо пропущенного 7-го пункта
         "8. Exclusive private show discount",
         "9. Member’s wish (within limits)",
         "10. 1-minute video",
@@ -254,29 +210,30 @@ function renderCalendar() {
         const door = document.createElement('div');
         door.className = 'door';
         
-        // Логика дат: если включен тестовый режим, всё открыто.
-        // Иначе: 10 декабря = 1-е окошко. 23 декабря = 14-е.
+        // Логика дат: 10 декабря = 1-е окошко. 23 декабря = 14-е.
+        // Если сегодня 10-е, то 10 >= (9 + 1) -> окошко открывается.
         let isLocked = true;
-        if (isTestMode) {
-            isLocked = false;
-        } else {
-            if (currentMonth === 12 && currentDay >= (9 + i)) {
+        if (currentMonth === 12) {
+            if (currentDay >= (9 + i)) {
                 isLocked = false;
             }
         }
 
         if (isLocked) door.classList.add('locked');
 
+        // 1. Текст подарка
         const content = document.createElement('div');
         content.className = 'content';
         content.textContent = surprises[i - 1];
         door.appendChild(content);
 
+        // 2. Номер дня
         const dayNum = document.createElement('div');
         dayNum.className = 'day-number';
         dayNum.textContent = i;
         door.appendChild(dayNum);
 
+        // 3. Бант
         const ribbonContainer = document.createElement('div');
         ribbonContainer.className = 'ribbon-container';
         const bowImg = document.createElement('img');
@@ -285,6 +242,7 @@ function renderCalendar() {
         ribbonContainer.appendChild(bowImg);
         door.appendChild(ribbonContainer);
 
+        // 4. Замок
         if (isLocked) {
             const lock = document.createElement('div');
             lock.className = 'lock-overlay';
@@ -292,6 +250,7 @@ function renderCalendar() {
             door.appendChild(lock);
         }
 
+        // 5. Холст для стирания
         const canvas = document.createElement('canvas');
         canvas.className = 'scratch-canvas';
         const size = 300; 
